@@ -1,244 +1,377 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
-  Image,
+  TextInput,
   TouchableOpacity,
-  ScrollView,
+  FlatList,
   Alert,
-  Platform,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
-export default function Index() {
-  const student = {
-    name: "Maryam Hussain",
-    regNo: "FA23-AI-117",
-    department: "Artificial Intelligence",
-    semester: "5th Semester",
-    email: "maryam.hussain@gmail.com",
-    image:
-      "https://randomuser.me/api/portraits/women/68.jpg",
-  };
+export default function App() {
+  const [screen, setScreen] = useState("home");
 
-  const showProfile = () => {
-    if (Platform.OS === "web") {
-      alert("Welcome to React Native!");
-    } else {
-      Alert.alert("Welcome", "Welcome to React Native!");
+  const [task, setTask] = useState("");
+
+  const [tasks, setTasks] = useState([
+    { id: "1", title: "Complete Assignment", completed: false },
+    { id: "2", title: "Learn React Native", completed: false },
+    { id: "3", title: "Read a Book", completed: false },
+    { id: "4", title: "Go for a Walk", completed: false },
+    { id: "5", title: "Submit Lab Work", completed: false },
+  ]);
+
+  const addTask = () => {
+    if (task.trim() === "") {
+      Alert.alert("Empty Task", "Please enter a task.");
+      return;
     }
+
+    setTasks([
+      ...tasks,
+      {
+        id: Date.now().toString(),
+        title: task,
+        completed: false,
+      },
+    ]);
+
+    setTask("");
   };
 
-  return (
-    <ScrollView
-      style={styles.container}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
+  const deleteTask = (id) => {
+    setTasks(tasks.filter((item) => item.id !== id));
+  };
 
-        <View style={styles.circle1} />
-        <View style={styles.circle2} />
-        <View style={styles.circle3} />
-        <View style={styles.circle4} />
-        <View style={styles.circle5} />
+  const toggleTask = (id) => {
+    setTasks(
+      tasks.map((item) =>
+        item.id === id
+          ? { ...item, completed: !item.completed }
+          : item
+      )
+    );
+  };
 
-        <Text style={styles.heading}>
-          Student Profile
+  if (screen === "settings") {
+    return (
+      <View style={styles.page}>
+        <Text style={styles.pageTitle}>⚙ Settings</Text>
+
+        <Text style={styles.pageText}>
+          • Notifications : ON
         </Text>
 
-        <Image
-          source={{ uri: student.image }}
-          style={styles.profileImage}
-        />
+        <Text style={styles.pageText}>
+          • Dark Mode : OFF
+        </Text>
 
-      </View>
-
-      <View style={styles.card}>
-
-        <View style={styles.infoBox}>
-          <Text style={styles.label}>Student Name</Text>
-          <Text style={styles.value}>{student.name}</Text>
-        </View>
-
-        <View style={styles.infoBox}>
-          <Text style={styles.label}>Registration Number</Text>
-          <Text style={styles.value}>{student.regNo}</Text>
-        </View>
-
-        <View style={styles.infoBox}>
-          <Text style={styles.label}>Department</Text>
-          <Text style={styles.value}>{student.department}</Text>
-        </View>
-
-        <View style={styles.infoBox}>
-          <Text style={styles.label}>Semester</Text>
-          <Text style={styles.value}>{student.semester}</Text>
-        </View>
-
-        <View style={styles.infoBox}>
-          <Text style={styles.label}>Email</Text>
-          <Text style={styles.value}>{student.email}</Text>
-        </View>
+        <Text style={styles.pageText}>
+          • Version : 1.0
+        </Text>
 
         <TouchableOpacity
-          style={styles.button}
-          onPress={showProfile}
+          style={styles.backBtn}
+          onPress={() => setScreen("home")}
         >
-          <Text style={styles.buttonText}>
-            View Profile
+          <Text style={styles.backText}>Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (screen === "stats") {
+    return (
+      <View style={styles.page}>
+        <Text style={styles.pageTitle}>📊 Stats</Text>
+
+        <Text style={styles.pageText}>
+          Total Tasks : {tasks.length}
+        </Text>
+
+        <Text style={styles.pageText}>
+          Completed :
+          {" "}
+          {tasks.filter((t) => t.completed).length}
+        </Text>
+
+        <Text style={styles.pageText}>
+          Pending :
+          {" "}
+          {tasks.filter((t) => !t.completed).length}
+        </Text>
+
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => setScreen("home")}
+        >
+          <Text style={styles.backText}>Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+
+      <View style={styles.header}>
+        <Text style={styles.heading}>
+          My To-Do List
+        </Text>
+      </View>
+
+      <View style={styles.inputRow}>
+
+        <TextInput
+          placeholder="Enter Task..."
+          value={task}
+          onChangeText={setTask}
+          style={styles.input}
+        />
+
+        <TouchableOpacity
+          style={styles.addBtn}
+          onPress={addTask}
+        >
+          <Text style={styles.addText}>
+            Add Task
           </Text>
         </TouchableOpacity>
 
       </View>
 
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          React Native Internship
+      <FlatList
+        data={tasks}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item, index }) => (
+
+          <TouchableOpacity
+            style={styles.card}
+            onPress={() => toggleTask(item.id)}
+          >
+
+            <View style={styles.number}>
+              <Text style={styles.numberText}>
+                {index + 1}
+              </Text>
+            </View>
+
+            <Text
+              style={[
+                styles.taskText,
+                item.completed && styles.completed,
+              ]}
+            >
+              {item.title}
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => deleteTask(item.id)}
+            >
+              <Ionicons
+                name="trash"
+                size={24}
+                color="#E57373"
+              />
+            </TouchableOpacity>
+
+          </TouchableOpacity>
+
+        )}
+      />
+
+      <View style={styles.totalBox}>
+        <Text style={styles.total}>
+          Total Tasks : {tasks.length}
         </Text>
       </View>
-    </ScrollView>
+
+      <View style={styles.bottomBar}>
+
+        <TouchableOpacity
+          onPress={() => setScreen("home")}
+        >
+          <Ionicons
+            name="home"
+            size={28}
+            color="#5D7B6F"
+          />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setScreen("stats")}
+        >
+          <Ionicons
+            name="stats-chart"
+            size={28}
+            color="#5D7B6F"
+          />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setScreen("settings")}
+        >
+          <Ionicons
+            name="settings"
+            size={28}
+            color="#5D7B6F"
+          />
+        </TouchableOpacity>
+
+      </View>
+
+    </View>
   );
 }
-
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
-    backgroundColor: "#EEF5FF",
+    backgroundColor: "#F8F8F4",
+    paddingTop: 55,
+    paddingHorizontal: 18,
   },
 
   header: {
-    height: 320,
-    backgroundColor: "#1565C0",
-    borderBottomLeftRadius: 45,
-    borderBottomRightRadius: 45,
-    justifyContent: "center",
+    backgroundColor: "#8BB174", // Soft Sage Green
+    padding: 20,
+    borderRadius: 18,
     alignItems: "center",
-    overflow: "hidden",
+    marginBottom: 20,
+    elevation: 5,
   },
 
   heading: {
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: "bold",
-    color: "#FFFFFF",
-    marginBottom: 20,
-    zIndex: 5,
+    color: "#fff",
   },
 
-  profileImage: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    borderWidth: 5,
-    borderColor: "#FFFFFF",
-    zIndex: 5,
-  },
-  circle1: {
-    position: "absolute",
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    top: -100,
-    left: -80,
+  inputRow: {
+    flexDirection: "row",
+    marginBottom: 18,
+    justifyContent: "space-between",
   },
 
-  circle2: {
-    position: "absolute",
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    top: 30,
-    right: -40,
+  input: {
+    flex: 1,
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    fontSize: 16,
+    marginRight: 10,
+    borderWidth: 1,
+    borderColor: "#D6E5CF",
   },
 
-  circle3: {
-    position: "absolute",
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    bottom: 40,
-    left: 30,
+  addBtn: {
+    backgroundColor: "#E7A977", // Peach
+    paddingHorizontal: 18,
+    justifyContent: "center",
+    borderRadius: 12,
+    elevation: 3,
   },
 
-  circle4: {
-    position: "absolute",
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    bottom: 70,
-    right: 60,
-  },
-
-  circle5: {
-    position: "absolute",
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: "rgba(255,255,255,0.18)",
-    top: 80,
-    left: 140,
+  addText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 15,
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
-    marginHorizontal: 20,
-    marginTop: -45,
-    borderRadius: 22,
-    padding: 20,
-    elevation: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-  },
-
-  infoBox: {
-    marginBottom: 14,
-  },
-  label: {
-    color: "#1565C0",
-    fontSize: 15,
-    fontWeight: "700",
-    marginBottom: 5,
-  },
-
-  value: {
-    backgroundColor: "#F1F8FF",
-    borderWidth: 1,
-    borderColor: "#D6E8FF",
-    borderRadius: 12,
-    padding: 12,
-    fontSize: 16,
-    color: "#333333",
-  },
-
-  button: {
-    marginTop: 20,
-    backgroundColor: "#1565C0",
-    paddingVertical: 15,
-    borderRadius: 14,
+    backgroundColor: "#fff",
+    borderRadius: 15,
+    padding: 16,
+    flexDirection: "row",
     alignItems: "center",
+    marginBottom: 12,
+    elevation: 3,
   },
 
-  buttonText: {
-    color: "#FFFFFF",
+  number: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#D6E5CF",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 15,
+  },
+
+  numberText: {
+    fontWeight: "bold",
+    fontSize: 16,
+    color: "#4F6F52",
+  },
+
+  taskText: {
+    flex: 1,
+    fontSize: 17,
+    color: "#333",
+  },
+
+  completed: {
+    textDecorationLine: "line-through",
+    color: "gray",
+  },
+
+  totalBox: {
+    backgroundColor: "#D6E5CF",
+    padding: 15,
+    borderRadius: 15,
+    alignItems: "center",
+    marginTop: 10,
+    marginBottom: 18,
+  },
+
+  total: {
     fontSize: 18,
     fontWeight: "bold",
+    color: "#4F6F52",
   },
 
-  footer: {
+  bottomBar: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    backgroundColor: "#fff",
+    paddingVertical: 16,
+    borderRadius: 18,
+    elevation: 6,
+  },
+
+  page: {
+    flex: 1,
+    justifyContent: "center",
     alignItems: "center",
-    marginVertical: 30,
+    backgroundColor: "#F8F8F4",
+    padding: 20,
   },
 
-  footerText: {
-    color: "#1565C0",
-    fontSize: 16,
-    fontWeight: "700",
+  pageTitle: {
+    fontSize: 30,
+    fontWeight: "bold",
+    color: "#4F6F52",
+    marginBottom: 30,
   },
 
+  pageText: {
+    fontSize: 20,
+    marginBottom: 15,
+    color: "#555",
+  },
+
+  backBtn: {
+    marginTop: 30,
+    backgroundColor: "#E7A977",
+    paddingHorizontal: 35,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+
+  backText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 18,
+  },
 });
